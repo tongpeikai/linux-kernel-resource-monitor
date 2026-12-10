@@ -32,3 +32,45 @@ jobs:
           done
           echo "Using KDIR=$KDIR"
           make KDIR="$KDIR"
+  kernel-runtime-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare exact runner kernel build environment
+        run: |
+          set -euxo pipefail
+          KVER="$(uname -r)"
+          echo "Runner kernel: $KVER"
+          if ! sudo apt-get update || ! sudo apt-get install -y "linux-headers-$KVER"; then
+            echo "BLOCKED: exact headers for runner kernel $KVER are unavailable"
+            exit 1
+          fi
+          KDIR="/lib/modules/$KVER/build"
+          test -f "$KDIR/Makefile"
+          test -f "$KDIR/include/config/auto.conf"
+          test -f "$KDIR/scripts/Makefile.build"
+          echo "KDIR=$KDIR" >> "$GITHUB_ENV"
+      - name: Build module for running kernel
+        run: make clean && make KDIR="$KDIR" V=1
+      - name: Load and exercise module
+        run: |
+          set -euxo pipefail
+          sudo insmod ./kresmon.ko
+          trap 'sudo rmmod kresmon || true' EXIT
+          sudo test -r /proc/kresmon/processes
+          sudo test -r /proc/kresmon/memory
+          sudo test -r /proc/kresmon/events
+          sudo test -r /proc/kresmon/stats
+          cat /proc/kresmon/processes
+          cat /proc/kresmon/memory
+          cat /proc/kresmon/events
+          cat /proc/kresmon/stats
+          (sleep 0.2) & child=$!
+          wait "$child"
+          grep -Eq 'FORK|EXIT' /proc/kresmon/events
+          test "$(awk '/capacity/{print $2}' /proc/kresmon/stats)" -eq 256
+          sudo rmmod kresmon
+          ! test -e /proc/kresmon
+      - name: Check kernel log
+        if: always()
+        run: dmesg | tail -100
