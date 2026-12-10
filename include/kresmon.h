@@ -10,6 +10,7 @@
 #include <linux/sched/cputime.h>
 #include <linux/mm.h>
 #include <linux/sysinfo.h>
+#include <linux/swap.h>
 #include <linux/spinlock.h>
 #include <linux/slab.h>
 #include <linux/timekeeping.h>
