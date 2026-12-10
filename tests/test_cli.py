@@ -1,4 +1,5 @@
 import importlib.util, pathlib, tempfile, unittest
+from unittest.mock import mock_open, patch
 spec=importlib.util.spec_from_file_location('cli', pathlib.Path(__file__).parents[1]/'userspace'/'kresmon_cli.py')
 cli=importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
 class CliTests(unittest.TestCase):
@@ -10,6 +11,11 @@ class CliTests(unittest.TestCase):
     def tearDown(self): self.tmp.cleanup()
     def test_process_parser(self): self.assertEqual(cli.ints(cli.rows('processes'))[0]['rss_kb'],50)
     def test_memory_parser(self): self.assertEqual(cli.memory()['free_kb'],'400')
+    def test_memory_merges_swap_from_meminfo(self):
+        data='SwapTotal:       2048 kB\nSwapFree:         1536 kB\n'
+        with patch('pathlib.Path.read_text', mock_open(read_data=data)):
+            self.assertEqual(cli.memory()['swap_total_kb'], '2048')
+            self.assertEqual(cli.memory()['swap_free_kb'], '1536')
     def test_event_filter_fields(self): self.assertEqual(cli.rows('events')[0]['type'],'FORK')
     def test_findings_threshold(self): self.assertEqual(cli.findings([{'pid':1,'rss_kb':300}],200)[0]['reason'],'high RSS')
     def test_cpu_delta_and_pid_reuse(self):

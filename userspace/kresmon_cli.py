@@ -19,7 +19,25 @@ def ints(items):
                 try: row[key]=int(row[key])
                 except ValueError: pass
     return items
-def memory(): return dict(line.split(None,1) for line in read('memory').splitlines())
+def _meminfo():
+    try:
+        values = {}
+        for line in pathlib.Path('/proc/meminfo').read_text().splitlines():
+            key, value = line.split(':', 1)
+            fields = value.split()
+            if fields:
+                values[key] = int(fields[0])
+        return values
+    except OSError:
+        return {}
+def memory():
+    result = dict(line.split(None,1) for line in read('memory').splitlines())
+    meminfo = _meminfo()
+    if 'SwapTotal' in meminfo:
+        result['swap_total_kb'] = str(meminfo['SwapTotal'])
+    if 'SwapFree' in meminfo:
+        result['swap_free_kb'] = str(meminfo['SwapFree'])
+    return result
 def output(value, as_json):
     if as_json: print(json.dumps(value,ensure_ascii=False,indent=2)); return
     if isinstance(value,list): print('\n'.join(' '.join(map(str,row.values())) for row in value))

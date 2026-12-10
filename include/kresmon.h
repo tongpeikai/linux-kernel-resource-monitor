@@ -14,7 +14,7 @@
 #include <linux/spinlock.h>
 #include <linux/slab.h>
 #include <linux/timekeeping.h>
-#include <trace/events/sched.h>
+#include <linux/tracepoint.h>
 #define PROC_DIR "kresmon"
 #define EVENT_CAP 256
 enum kresmon_event_type { KRESMON_FORK = 1, KRESMON_EXIT = 2 };
