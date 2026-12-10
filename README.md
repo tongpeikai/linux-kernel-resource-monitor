@@ -35,7 +35,17 @@ The module requires root to load/unload. The CLI reports missing or inaccessible
 
 ## Validation
 
-Validated in the target WSL2 environment: kernel `6.18.58.1-microsoft-standard-WSL2`, GCC 13.3, Make, Python 3.12, and matching kernel build headers were present. Build and runtime results are recorded only after execution; module loading requires the host to permit unsigned module insertion.
+The target environment was checked on 2026-12-10:
+
+- Running kernel: `6.18.58.1-microsoft-standard-WSL2`.
+- GCC 13.3, Make, and Python 3.12 are available.
+- `/lib/modules/6.18.58.1-microsoft-standard-WSL2/build` is a valid symlink, but its target contains only exported headers. It has no top-level Kbuild `Makefile`, `.config`, generated build files, or `scripts/` directory.
+- The attempted external-module command therefore stops with `No rule to make target 'modules'`. This is a missing/incomplete WSL header package, not a source error in this project.
+- The checked-in `linux-master` tree is Linux `7.4.0-rc6` without a `.config`, so it is not a matching build tree for the running 6.18 WSL kernel.
+- No QEMU binary or alternative matching build tree was available. Consequently, `.ko` creation, module insertion, procfs runtime checks, fork/exit capture, and unload cleanup could not be honestly claimed in this environment.
+- Python CLI syntax and help-path checks pass; the CLI correctly reports a missing `/proc/kresmon/processes` interface when the module is absent.
+
+Microsoft publishes the matching WSL kernel source line (`linux-msft-wsl-6.18.58.1`), but preparing it would require obtaining a large source tree and generating a kernel build configuration. That was intentionally not performed because this task excludes a full kernel build and large environment setup.
 
 ## Limitations
 
