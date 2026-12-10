@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  userspace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.x'}
+      - run: python -m py_compile userspace/kresmon_cli.py
+      - run: make test
+      - run: bash -n scripts/*.sh tests/integration_test.sh
+  kernel-module:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y linux-headers-$(uname -r)
+      - run: make
