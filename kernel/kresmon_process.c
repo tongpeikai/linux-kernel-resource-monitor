@@ -27,7 +27,7 @@ int kresmon_processes_show(struct seq_file *m, void *v)
 		row.ppid = task_ppid_nr(task);
 		row.state = task_state_to_char(task);
 		row.threads = get_nr_threads(task);
-		row.start_ns = timespec64_to_ns(&task->start_time);
+		row.start_ns = task->start_time;
 		strscpy(row.comm, task->comm, sizeof(row.comm));
 		task_cputime_adjusted(task, &utime, &stime);
 		row.cpu_ns = utime + stime;
