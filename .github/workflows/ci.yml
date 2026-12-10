@@ -65,10 +65,15 @@ jobs:
           cat /proc/kresmon/memory
           cat /proc/kresmon/events
           cat /proc/kresmon/stats
-          (sleep 0.2) & child=$!
-          wait "$child"
+          for i in $(seq 1 300); do (true) & done
+          wait
           grep -Eq 'FORK|EXIT' /proc/kresmon/events
-          test "$(awk '/capacity/{print $2}' /proc/kresmon/stats)" -eq 256
+          current_events="$(awk '$1 == "current_events" {print $2}' /proc/kresmon/stats)"
+          test -n "$current_events"
+          test "$current_events" -le 256
+          overwritten="$(awk '$1 == "overwritten" {print $2}' /proc/kresmon/stats)"
+          test -n "$overwritten"
+          test "$overwritten" -gt 0
           sudo rmmod kresmon
           ! test -e /proc/kresmon
       - name: Check kernel log
