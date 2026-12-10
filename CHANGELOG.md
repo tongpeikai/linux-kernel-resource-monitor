@@ -15,6 +15,8 @@ The WSL2 runtime remains blocked by incomplete matching Kbuild headers; no modul
 - Added CPU/RSS sampling helpers with PID-reuse protection.
 - Corrected GitHub Actions header installation to build against an installed generic header tree.
 - Added kernel/process/memory/event/CLI implementation notes.
-- Added six user-space tests covering parsing, filtering, CPU deltas, PID reuse, and RSS growth.
+- Added nine user-space tests covering parsing, filtering, swap merging, CPU deltas, PID reuse, and RSS growth.
+- Added dynamic scheduler tracepoint lookup through exported tracepoint registration APIs.
+- Added an exact-runner-kernel runtime smoke job covering module load, procfs, FORK/EXIT events, ring-buffer overwrite, and unload cleanup.
 
-Release is gated on real module compilation, loading, tracepoint capture, and unload verification.
+The matching Ubuntu GitHub Runner runtime smoke test passed. WSL2-specific loading remains blocked by incomplete matching Kbuild headers.

@@ -38,8 +38,8 @@ sudo rmmod kresmon
 
 ## Testing and compatibility
 
-GitHub Actions runs Python syntax checks, unittest, shell syntax checks, and an Ubuntu external-module build job. A CI build only proves compilation against that runner's headers; it does not prove loading on WSL2.
+GitHub Actions runs Python syntax checks, unittest, shell syntax checks, an Ubuntu external-module build, and an exact-runner-kernel runtime smoke test. The runtime job rebuilds for `uname -r`, loads the matching module, reads all procfs endpoints, captures process events, checks ring-buffer overwrite behavior, and unloads the module.
 
-The target WSL2 kernel is `6.18.58.1-microsoft-standard-WSL2`. Its matching `/usr/src/linux-headers-*` directory contains exported headers but lacks the top-level Kbuild Makefile, generated configuration, and scripts required for external-module compilation. Therefore WSL2 module compilation, insertion, procfs runtime checks, event capture, and unload testing remain **BLOCKED**, and no `.ko` or performance result is claimed. The existing `linux-master` tree is Linux `7.4.0-rc6` and is not used as a substitute.
+The target WSL2 kernel is `6.18.58.1-microsoft-standard-WSL2`. Its matching `/usr/src/linux-headers-*` directory contains exported headers but lacks the top-level Kbuild Makefile, generated configuration, and scripts required for external-module compilation. Therefore WSL2-specific module compilation and insertion remain **BLOCKED**; the verified runtime result is from the matching Ubuntu GitHub Runner kernel. The existing `linux-master` tree is Linux `7.4.0-rc6` and is not used as a substitute.
 
 See [docs/interface.md](docs/interface.md), [docs/architecture.md](docs/architecture.md), and [docs/testing.md](docs/testing.md) for interface and validation details. The project is GPL-2.0-only.
