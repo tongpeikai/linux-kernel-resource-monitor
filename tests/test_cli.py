@@ -12,8 +12,7 @@ class CliTests(unittest.TestCase):
     def test_process_parser(self): self.assertEqual(cli.ints(cli.rows('processes'))[0]['rss_kb'],50)
     def test_memory_parser(self): self.assertEqual(cli.memory()['free_kb'],'400')
     def test_memory_merges_swap_from_meminfo(self):
-        data='SwapTotal:       2048 kB\nSwapFree:         1536 kB\n'
-        with patch('pathlib.Path.read_text', mock_open(read_data=data)):
+        with patch.object(cli, '_meminfo', return_value={'SwapTotal': 2048, 'SwapFree': 1536}):
             self.assertEqual(cli.memory()['swap_total_kb'], '2048')
             self.assertEqual(cli.memory()['swap_free_kb'], '1536')
     def test_event_filter_fields(self): self.assertEqual(cli.rows('events')[0]['type'],'FORK')
