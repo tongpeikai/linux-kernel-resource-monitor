@@ -7,6 +7,7 @@
 #include <linux/seq_file.h>
 #include <linux/sched/signal.h>
 #include <linux/sched/task.h>
+#include <linux/sched/cputime.h>
 #include <linux/mm.h>
 #include <linux/sysinfo.h>
 #include <linux/spinlock.h>
@@ -29,4 +30,5 @@ int kresmon_stats_show(struct seq_file *m, void *v);
 int processes_open(struct inode *i,struct file *f); int memory_open(struct inode *i,struct file *f); int events_open(struct inode *i,struct file *f); int stats_open(struct inode *i,struct file *f);
 extern const struct proc_ops kresmon_processes_ops, kresmon_memory_ops, kresmon_events_ops, kresmon_stats_ops;
 int kresmon_events_register(void); void kresmon_events_unregister(void);
+void kresmon_buffer_record(u8 type, struct task_struct *task, pid_t ppid);
 #endif
