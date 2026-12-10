@@ -12,4 +12,11 @@ class CliTests(unittest.TestCase):
     def test_memory_parser(self): self.assertEqual(cli.memory()['free_kb'],'400')
     def test_event_filter_fields(self): self.assertEqual(cli.rows('events')[0]['type'],'FORK')
     def test_findings_threshold(self): self.assertEqual(cli.findings([{'pid':1,'rss_kb':300}],200)[0]['reason'],'high RSS')
+    def test_cpu_delta_and_pid_reuse(self):
+        old={'pid':1,'start_ns':10,'cpu_ns':100}; new={'pid':1,'start_ns':10,'cpu_ns':300}
+        self.assertEqual(cli.cpu_percent(old,new,200),100.0)
+        self.assertIsNone(cli.cpu_percent(old,dict(new,start_ns=11),200))
+    def test_rss_growth(self):
+        old={'pid':1,'start_ns':10,'rss_kb':100}; new={'pid':1,'start_ns':10,'rss_kb':300}
+        self.assertEqual(cli.rss_growth(old,new,2_000_000_000)['delta_kb'],200)
 if __name__=='__main__': unittest.main()

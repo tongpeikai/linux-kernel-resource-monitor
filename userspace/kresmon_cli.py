@@ -27,6 +27,14 @@ def output(value, as_json):
     else: print(value)
 def findings(processes, threshold):
     return [{'pid':p['pid'],'rss_kb':p['rss_kb'],'reason':'high RSS'} for p in processes if p.get('rss_kb',0)>=threshold]
+def cpu_percent(previous, current, wall_ns):
+    if not previous or wall_ns <= 0 or previous.get('start_ns') != current.get('start_ns'): return None
+    delta = current.get('cpu_ns',0) - previous.get('cpu_ns',0)
+    return round(max(0, delta) / wall_ns * 100, 2)
+def rss_growth(previous, current, wall_ns):
+    if not previous or wall_ns <= 0 or previous.get('start_ns') != current.get('start_ns'): return None
+    delta = current.get('rss_kb',0) - previous.get('rss_kb',0)
+    return {'delta_kb':delta,'rate_kb_s':round(delta/(wall_ns/1_000_000_000),2)}
 def main():
     parser=argparse.ArgumentParser(description='Linux kernel resource monitor')
     parser.add_argument('--json',action='store_true'); sub=parser.add_subparsers(dest='command',required=True)

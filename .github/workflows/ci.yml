@@ -14,5 +14,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y linux-headers-$(uname -r)
-      - run: make
+      - run: sudo apt-get update && sudo apt-get install -y linux-headers-generic
+      - name: Build external module with installed headers
+        run: |
+          KDIR=$(find /usr/src -maxdepth 1 -type d -name 'linux-headers-*' | sort | head -n 1)
+          test -f "$KDIR/Makefile"
+          make KDIR="$KDIR"
