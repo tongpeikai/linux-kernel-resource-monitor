@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: GPL-2.0
+#include "../include/kresmon.h"
+void kresmon_buffer_record(u8 type,struct task_struct *task,pid_t ppid){unsigned long flags;struct kresmon_event *e;spin_lock_irqsave(&kresmon_event_lock,flags);if(kresmon_event_count==EVENT_CAP){kresmon_overwritten++;kresmon_event_head=(kresmon_event_head+1)%EVENT_CAP;kresmon_event_count--;}e=&kresmon_events[(kresmon_event_head+kresmon_event_count)%EVENT_CAP];e->sequence=++kresmon_next_sequence;e->timestamp_ns=ktime_get_ns();e->pid=task_pid_nr(task);e->ppid=ppid;e->type=type;strscpy(e->comm,task->comm,sizeof(e->comm));kresmon_event_count++;kresmon_total_events++;if(type==KRESMON_FORK)kresmon_fork_events++;else kresmon_exit_events++;spin_unlock_irqrestore(&kresmon_event_lock,flags);}

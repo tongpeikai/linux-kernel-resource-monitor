@@ -35,6 +35,18 @@ def rss_growth(previous, current, wall_ns):
     if not previous or wall_ns <= 0 or previous.get('start_ns') != current.get('start_ns'): return None
     delta = current.get('rss_kb',0) - previous.get('rss_kb',0)
     return {'delta_kb':delta,'rate_kb_s':round(delta/(wall_ns/1_000_000_000),2)}
+def enrich_samples(previous, current, wall_ns):
+    old={(p.get('pid'),p.get('start_ns')):p for p in previous}
+    result=[]
+    for row in current:
+        prior=old.get((row.get('pid'),row.get('start_ns')))
+        growth=rss_growth(prior,row,wall_ns)
+        row=dict(row)
+        row['cpu_percent']=cpu_percent(prior,row,wall_ns)
+        row['rss_delta_kb']=growth['delta_kb'] if growth else None
+        row['rss_rate_kb_s']=growth['rate_kb_s'] if growth else None
+        result.append(row)
+    return result
 def main():
     parser=argparse.ArgumentParser(description='Linux kernel resource monitor')
     parser.add_argument('--json',action='store_true'); sub=parser.add_subparsers(dest='command',required=True)
@@ -60,6 +72,12 @@ def main():
         if args.command=='diagnose': return {'findings':findings(processes,args.rss_threshold_kb),'note':'Possible growth is a heuristic, not proof of a leak.'}
         if args.command=='report': return {'sample_time_ns':time.time_ns(),'processes':processes,'memory':memory(),'events':rows('events'),'diagnostics':findings(processes,262144)}
     if args.command!='watch': output(snapshot(),args.json); return
-    count=0
-    while not args.count or count<args.count: output(snapshot(),args.json); count+=1; time.sleep(args.interval)
+    count=0; previous=[]; previous_time=None
+    while not args.count or count<args.count:
+        now=time.monotonic_ns(); current=snapshot()
+        if isinstance(current,list) and previous_time is not None:
+            current=enrich_samples(previous,current,now-previous_time)
+        output(current,args.json); previous=current if isinstance(current,list) else []; previous_time=now
+        count+=1
+        if not args.count or count<args.count: time.sleep(max(0,args.interval))
 if __name__=='__main__': main()

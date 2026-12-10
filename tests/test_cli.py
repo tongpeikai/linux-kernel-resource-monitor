@@ -19,4 +19,14 @@ class CliTests(unittest.TestCase):
     def test_rss_growth(self):
         old={'pid':1,'start_ns':10,'rss_kb':100}; new={'pid':1,'start_ns':10,'rss_kb':300}
         self.assertEqual(cli.rss_growth(old,new,2_000_000_000)['delta_kb'],200)
+    def test_sample_enrichment_negative_growth(self):
+        old=[{'pid':1,'start_ns':10,'cpu_ns':100,'rss_kb':300}]
+        new=[{'pid':1,'start_ns':10,'cpu_ns':300,'rss_kb':100}]
+        row=cli.enrich_samples(old,new,200)[0]
+        self.assertEqual(row['cpu_percent'],100.0)
+        self.assertEqual(row['rss_delta_kb'],-200)
+    def test_sample_enrichment_exit_and_bad_interval(self):
+        self.assertEqual(cli.enrich_samples([{'pid':1,'start_ns':10,'cpu_ns':1,'rss_kb':1}],[],100),[])
+        row=cli.enrich_samples([{'pid':1,'start_ns':10,'cpu_ns':1,'rss_kb':1}], [{'pid':1,'start_ns':10,'cpu_ns':2,'rss_kb':2}],0)[0]
+        self.assertIsNone(row['cpu_percent'])
 if __name__=='__main__': unittest.main()

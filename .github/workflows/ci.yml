@@ -17,6 +17,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y linux-headers-generic
       - name: Build external module with installed headers
         run: |
-          KDIR=$(find /usr/src -maxdepth 1 -type d -name 'linux-headers-*' | sort | head -n 1)
-          test -f "$KDIR/Makefile"
+          set -euxo pipefail
+          KDIR="$(find /usr/src -mindepth 1 -maxdepth 1 -type d -name 'linux-headers-*-generic' -print | sort -V | tail -n 1)"
+          test -n "$KDIR"
+          for f in Makefile include/config/auto.conf include/generated/autoconf.h scripts/Makefile.build; do
+            if [ ! -e "$KDIR/$f" ]; then
+              echo "Missing Kbuild file: $KDIR/$f" >&2
+              find "$KDIR" -maxdepth 2 -type f | sort | head -100 >&2 || true
+              exit 1
+            fi
+          done
+          echo "Using KDIR=$KDIR"
           make KDIR="$KDIR"
